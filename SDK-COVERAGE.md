@@ -70,6 +70,7 @@ point for agents and CLIs.
 |---|---|---|
 | GET | `/api/v1/whoami` | `Discovery#whoami` — also `client.whoami` |
 | GET | `/api/v1/status` | `Discovery#status` — also `client.status` |
+| GET | `/api/v1/channel_health` | `Discovery#channel_health` — also `client.channel_health` |
 | GET | `/api/v1/prime` | `Discovery#prime` — also `client.prime` |
 | GET | `/api/v1/skill` | `Discovery#skill` — also `client.skill`; returns a String, not a Hash |
 
@@ -112,6 +113,7 @@ preserves aggregate statistics.
 | GET | `/api/v1/broadcasts/{id}/statistics` | `Broadcasts#statistics` |
 | GET | `/api/v1/broadcasts/{id}/statistics/timeline` | `Broadcasts#statistics_timeline` |
 | GET | `/api/v1/broadcasts/{id}/statistics/links` | `Broadcasts#statistics_links` |
+| GET | `/api/v1/broadcasts/{id}/diagnostics` | `Broadcasts#diagnostics` |
 
 ### Sequences — 8/8, plus steps 6/6
 
@@ -195,6 +197,7 @@ recounts on read — it is a query, not a cheap fetch.
 | DELETE | `/api/v1/email_servers/{id}` | `EmailServers#delete` |
 | POST | `/api/v1/email_servers/{id}/test_connection` | `EmailServers#test_connection` |
 | POST | `/api/v1/email_servers/{id}/copy_to_channel` | `EmailServers#copy_to_channel` — admin token |
+| GET | `/api/v1/email_servers/{id}/usage` | `EmailServers#usage` |
 
 `update` carries a **credential-redaction guard**: the API returns credential
 fields bullet-masked, and the gem strips values matching that shape out of the

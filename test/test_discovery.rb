@@ -100,6 +100,15 @@ class TestDiscovery < Minitest::Test
     assert_equal result, @client.discovery.channels
   end
 
+  # Broadcast 3.13: what is wrong in the channel
+  def test_channel_health
+    stub_request(:get, "#{HOST}/api/v1/channel_health")
+      .to_return(status: 200, body: { findings: [] }.to_json)
+
+    assert_equal({ 'findings' => [] }, @client.channel_health)
+    assert_equal({ 'findings' => [] }, @client.discovery.channel_health)
+  end
+
   def test_channel_scope_is_applied
     stub_request(:get, %r{#{HOST}/api/v1/whoami.*broadcast_channel_id=42})
       .to_return(status: 200, body: {}.to_json)

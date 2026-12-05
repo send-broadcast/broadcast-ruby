@@ -49,6 +49,12 @@ module Broadcast
       def statistics_links(id, **params)
         get("/api/v1/broadcasts/#{id}/statistics/links", params)
       end
+
+      # Why a broadcast is slow, stuck or failing: progress, pacing, errors, server room,
+      # an estimate and findings. Broadcast 3.13+.
+      def diagnostics(id)
+        get("/api/v1/broadcasts/#{id}/diagnostics")
+      end
     end
   end
 end

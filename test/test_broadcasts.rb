@@ -100,4 +100,11 @@ class TestBroadcasts < Minitest::Test
 
     @bcast.statistics_links(1, sort: 'clicks', order: 'desc')
   end
+
+  def test_diagnostics
+    stub_request(:get, "#{HOST}/api/v1/broadcasts/1/diagnostics")
+      .to_return(status: 200, body: { findings: [] }.to_json)
+
+    assert_equal({ 'findings' => [] }, @bcast.diagnostics(1))
+  end
 end

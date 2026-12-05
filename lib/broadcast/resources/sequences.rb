@@ -46,8 +46,14 @@ module Broadcast
         get("/api/v1/sequences/#{sequence_id}/diagnostics")
       end
 
-      def list_subscribers(sequence_id, page: 1)
-        get("/api/v1/sequences/#{sequence_id}/list_subscribers", { page: page })
+      # Filters (Broadcast 3.13+) are sent only when given: status (active completed paused
+      # busy error removed), step_id, and waiting_for_room (true/false).
+      def list_subscribers(sequence_id, page: 1, status: nil, step_id: nil, waiting_for_room: nil)
+        params = { page: page }
+        params[:status] = status unless status.nil?
+        params[:step_id] = step_id unless step_id.nil?
+        params[:waiting_for_room] = waiting_for_room unless waiting_for_room.nil?
+        get("/api/v1/sequences/#{sequence_id}/list_subscribers", params)
       end
 
       # --- Steps ---

@@ -100,6 +100,22 @@ class TestSequences < Minitest::Test
     @seq.list_subscribers(1, page: 1)
   end
 
+  def test_list_subscribers_with_filters
+    stub_request(:get, "#{HOST}/api/v1/sequences/1/list_subscribers")
+      .with(query: { page: '2', status: 'active', step_id: '5', waiting_for_room: 'true' })
+      .to_return(status: 200, body: { subscriber_sequences: [] }.to_json)
+
+    @seq.list_subscribers(1, page: 2, status: 'active', step_id: 5, waiting_for_room: true)
+  end
+
+  def test_list_subscribers_sends_waiting_for_room_false
+    stub_request(:get, "#{HOST}/api/v1/sequences/1/list_subscribers")
+      .with(query: { page: '1', waiting_for_room: 'false' })
+      .to_return(status: 200, body: { subscriber_sequences: [] }.to_json)
+
+    @seq.list_subscribers(1, waiting_for_room: false)
+  end
+
   # --- Steps ---
 
   def test_list_steps

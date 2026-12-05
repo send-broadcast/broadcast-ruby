@@ -28,6 +28,12 @@ module Broadcast
         get('/api/v1/channels')
       end
 
+      # What is wrong in the channel (Broadcast 3.13 or later). Each finding
+      # names the diagnostics call to make next.
+      def channel_health
+        get('/api/v1/channel_health')
+      end
+
       # Full capability manifest: platform version, token permissions, channel
       # status, the endpoint list the token can reach, rate limit, and usage tips.
       def prime

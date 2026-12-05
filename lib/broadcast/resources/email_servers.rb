@@ -60,6 +60,12 @@ module Broadcast
         post("/api/v1/email_servers/#{id}/copy_to_channel", { target_channel_id: target_channel_id })
       end
 
+      # The hourly limit used by email type, room left per type, a provider block, what
+      # waits for room, and findings. Broadcast 3.13+.
+      def usage(id)
+        get("/api/v1/email_servers/#{id}/usage")
+      end
+
       private
 
       def scrub_redacted(attrs)

@@ -85,6 +85,10 @@ module Broadcast
       discovery.channels
     end
 
+    def channel_health
+      discovery.channel_health
+    end
+
     # --- Resource sub-clients ---
 
     def subscribers

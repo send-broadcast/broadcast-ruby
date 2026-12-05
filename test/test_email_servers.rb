@@ -132,4 +132,11 @@ class TestEmailServers < Minitest::Test
       @servers.copy_to_channel(3, target_channel_id: 99)
     end
   end
+
+  def test_usage
+    stub_request(:get, "#{HOST}/api/v1/email_servers/3/usage")
+      .to_return(status: 200, body: { findings: [] }.to_json)
+
+    assert_equal({ 'findings' => [] }, @servers.usage(3))
+  end
 end

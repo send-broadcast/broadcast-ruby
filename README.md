@@ -580,6 +580,9 @@ client.sequences.remove_subscriber(1, email: 'jane@example.com')
 # List subscribers in a sequence
 # Returns subscriber_sequences objects with enrollment status
 result = client.sequences.list_subscribers(1, page: 1)
+# Filters (Broadcast 3.13+), sent only when given:
+# status (active completed paused busy error removed), step_id, waiting_for_room
+client.sequences.list_subscribers(1, status: 'active', step_id: 5, waiting_for_room: true)
 result['subscriber_sequences']
 # => [{'id' => 1, 'status' => 'active', 'started_at' => '...', 'next_trigger_at' => '...',
 #      'subscriber' => {'id' => '123', 'email' => 'jane@example.com'}}, ...]
@@ -714,6 +717,11 @@ client.broadcasts.statistics_timeline(1, timeframe: '24h', metrics: 'opens,click
 
 # Per-link click stats
 client.broadcasts.statistics_links(1, sort: 'clicks', order: 'desc')
+
+# Diagnose a broadcast (Broadcast 3.13+): why it is slow, stuck or failing.
+# One read: progress, pacing, errors, server room, an estimate and findings.
+report = client.broadcasts.diagnostics(1)
+report['findings']
 ```
 
 **Broadcast statuses:** `draft`, `future_scheduled`, `scheduled`, `queueing`, `sending`, `sent`, `failed`, `partial_failure`, `aborted`, `paused`
@@ -1084,6 +1092,11 @@ client.email_servers.update(1, label: 'Primary SES (updated)', emails_per_hour: 
 result = client.email_servers.test_connection(1)
 result['success']  # => true / false
 result['message']  # => 'Connection successful' / 'Connection failed'
+
+# Hourly limit usage (Broadcast 3.13+): the limit used by email type, room left per
+# type, a provider block, what waits for room, and findings.
+usage = client.email_servers.usage(1)
+usage['findings']
 
 # Delete
 client.email_servers.delete(1)
@@ -1460,6 +1473,10 @@ status = client.status
 status['subscribers']['active']     # => 1042
 status['readiness']['broadcasts']   # => true
 status['readiness']['sequences']    # => false — no email server configured
+
+# What is wrong in the channel (Broadcast 3.13+)? Each finding names the
+# diagnostics call to make next.
+client.channel_health['findings']
 
 # Full capability manifest: platform version, endpoint list, rate limit, tips.
 client.prime
