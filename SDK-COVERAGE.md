@@ -125,6 +125,7 @@ preserves aggregate statistics.
 | POST | `/api/v1/sequences/{id}/add_subscriber` | `Sequences#add_subscriber` |
 | DELETE | `/api/v1/sequences/{id}/remove_subscriber` | `Sequences#remove_subscriber` |
 | GET | `/api/v1/sequences/{id}/list_subscribers` | `Sequences#list_subscribers` |
+| GET | `/api/v1/sequences/{id}/diagnostics` | `Sequences#diagnostics` |
 | GET | `/api/v1/sequences/{id}/steps` | `Sequences#list_steps` |
 | GET | `/api/v1/sequences/{id}/steps/{step_id}` | `Sequences#get_step` |
 | POST | `/api/v1/sequences/{id}/steps` | `Sequences#create_step` |

@@ -86,6 +86,13 @@ class TestSequences < Minitest::Test
     assert_requested(:delete, "#{HOST}/api/v1/sequences/1/remove_subscriber")
   end
 
+  def test_diagnostics
+    stub_request(:get, "#{HOST}/api/v1/sequences/1/diagnostics")
+      .to_return(status: 200, body: { findings: [] }.to_json)
+
+    assert_equal({ 'findings' => [] }, @seq.diagnostics(1))
+  end
+
   def test_list_subscribers
     stub_request(:get, "#{HOST}/api/v1/sequences/1/list_subscribers?page=1")
       .to_return(status: 200, body: { subscribers: [] }.to_json)

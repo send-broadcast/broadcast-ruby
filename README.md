@@ -583,6 +583,14 @@ result = client.sequences.list_subscribers(1, page: 1)
 result['subscriber_sequences']
 # => [{'id' => 1, 'status' => 'active', 'started_at' => '...', 'next_trigger_at' => '...',
 #      'subscriber' => {'id' => '123', 'email' => 'jane@example.com'}}, ...]
+
+# Diagnose a sequence (Broadcast 3.13+): why subscribers do or do not get the email.
+# One read: enrollments by status and step, the due backlog, subscribers waiting for
+# room on the email server's hourly limit, errors by reason, server room, an estimate
+# of when the due sends are cleared, and findings that name the likely causes.
+report = client.sequences.diagnostics(1)
+report['findings']
+# => [{'code' => 'waiting_for_room', 'message' => '1200 subscribers wait for room ...'}]
 ```
 
 ### Steps

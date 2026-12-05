@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `client.sequences.diagnostics(id)`: why subscribers do or do not get the sequence email, in one read,
+  `GET /api/v1/sequences/{id}/diagnostics` (Broadcast 3.13).
+
 ## [0.12.0] - 2026-11-11
 
 ### Added

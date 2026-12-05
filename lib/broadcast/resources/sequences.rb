@@ -39,6 +39,13 @@ module Broadcast
                         { subscriber: { email: email } })
       end
 
+      # Why subscribers do or do not get the sequence email: enrollments by status and step,
+      # the due backlog, waiting for server room, errors, server room, an estimate and findings.
+      # Broadcast 3.13+.
+      def diagnostics(sequence_id)
+        get("/api/v1/sequences/#{sequence_id}/diagnostics")
+      end
+
       def list_subscribers(sequence_id, page: 1)
         get("/api/v1/sequences/#{sequence_id}/list_subscribers", { page: page })
       end
