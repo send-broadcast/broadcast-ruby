@@ -655,6 +655,35 @@ client.sequences.move_step(sequence_id, step_id, under_id: new_parent_id)
 client.sequences.delete_step(sequence_id, step_id)
 ```
 
+### Drafts and publishing (Broadcast 3.14+)
+
+While subscribers are on a sequence's steps (`sequence['live']`), step creates, updates,
+deletes and moves go to an unpublished draft. The response then has the warning
+`saved_to_draft`, and subscribers keep following the published steps until you publish.
+Sequence settings (`update`) and the entry tag apply at once. Step ids stay the same
+before and after publish.
+
+```ruby
+# Read either version of the steps (default: the draft when one exists)
+client.sequences.list_steps(sequence_id, version: 'live')
+client.sequences.get_step(sequence_id, step_id, version: 'draft')
+client.sequences.get_sequence(sequence_id, include_steps: true, version: 'live')
+
+# What publishing changes, and where subscribers on removed steps move
+draft = client.sequences.draft(sequence_id)
+draft['changes']       # => {'added' => [42], 'changed' => [7], 'removed' => [9], 'moved' => []}
+draft['removed_steps'] # => [{'id' => 9, 'subscribers' => {'active' => 3}, 'moves_to' => {'id' => 10, ...}}]
+draft['publishable']   # => true
+
+# Make the draft live (cannot be undone). Raises Broadcast::ValidationError with
+# errors[].code (no_draft, entry_point_count, missing_parent, missing_branches,
+# invalid_step) when it cannot be published; nothing changes then.
+client.sequences.publish(sequence_id)
+
+# Or drop the draft; the published steps stay as they are
+client.sequences.discard_draft(sequence_id)
+```
+
 **Step actions:** `send_email`, `delay`, `delay_until_time`, `condition`, `move_to_sequence`, `add_tag_to_subscriber`, `remove_tag_from_subscriber`, `deactivate_subscriber`, `make_http_request`
 
 **Condition settings:** `any_email_opened`, `previous_email_opened`, `any_email_clicked`, `previous_email_clicked`
@@ -1555,7 +1584,7 @@ Each token can be scoped to specific resources. The ActionMailer delivery method
 |----------|----------------|------------------|
 | Transactional Emails | `transactionals_read` -- get delivery status | `transactionals_write` -- send emails |
 | Subscribers | `subscribers_read` -- list, find | `subscribers_write` -- create, update, tag, deactivate, unsubscribe, redact |
-| Sequences | `sequences_read` -- list, get, list steps | `sequences_write` -- create, update, delete, manage steps, enroll subscribers |
+| Sequences | `sequences_read` -- list, get, list steps, draft | `sequences_write` -- create, update, delete, manage steps, publish, discard_draft, enroll subscribers |
 | Broadcasts | `broadcasts_read` -- list, get, statistics | `broadcasts_write` -- create, update, delete, send, schedule |
 | Segments | `segments_read` -- list, get | `segments_write` -- create, update, delete |
 | Templates | `templates_read` -- list, get, channel brand kit (`channel.design`) | `templates_write` -- create, update, delete |

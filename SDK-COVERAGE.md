@@ -117,7 +117,7 @@ preserves aggregate statistics.
 | GET | `/api/v1/broadcasts/{id}/diagnostics` | `Broadcasts#diagnostics` |
 | GET | `/api/v1/broadcasts/{id}/rendered` | `Broadcasts#rendered` |
 
-### Sequences — 8/8, plus steps 6/6
+### Sequences — 12/12, plus steps 6/6
 
 | Method | Path | Gem |
 |---|---|---|
@@ -130,6 +130,9 @@ preserves aggregate statistics.
 | DELETE | `/api/v1/sequences/{id}/remove_subscriber` | `Sequences#remove_subscriber` |
 | GET | `/api/v1/sequences/{id}/list_subscribers` | `Sequences#list_subscribers` |
 | GET | `/api/v1/sequences/{id}/diagnostics` | `Sequences#diagnostics` |
+| GET | `/api/v1/sequences/{id}/draft` | `Sequences#draft` |
+| POST | `/api/v1/sequences/{id}/publish` | `Sequences#publish` |
+| DELETE | `/api/v1/sequences/{id}/draft` | `Sequences#discard_draft` |
 | GET | `/api/v1/sequences/{id}/steps` | `Sequences#list_steps` |
 | GET | `/api/v1/sequences/{id}/steps/{step_id}` | `Sequences#get_step` |
 | POST | `/api/v1/sequences/{id}/steps` | `Sequences#create_step` |

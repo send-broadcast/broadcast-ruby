@@ -30,6 +30,15 @@ class TestSequences < Minitest::Test
     @seq.get_sequence(1, include_steps: true)
   end
 
+  def test_get_sequence_with_steps_of_a_version
+    stub_request(:get, "#{HOST}/api/v1/sequences/1")
+      .with(query: { include_steps: 'true', version: 'live' })
+      .to_return(status: 200, body: { id: 1, steps_version: 'live' }.to_json)
+
+    result = @seq.get_sequence(1, include_steps: true, version: 'live')
+    assert_equal 'live', result['steps_version']
+  end
+
   def test_create
     stub_request(:post, "#{HOST}/api/v1/sequences")
       .with(body: hash_including('label' => 'New'))
@@ -93,6 +102,39 @@ class TestSequences < Minitest::Test
     assert_equal({ 'findings' => [] }, @seq.diagnostics(1))
   end
 
+  # --- Draft and live versions (Broadcast 3.14+) ---
+
+  def test_draft
+    stub_request(:get, "#{HOST}/api/v1/sequences/1/draft")
+      .to_return(status: 200, body: { sequence_id: 1, has_draft: true, publishable: true }.to_json)
+
+    assert_equal true, @seq.draft(1)['publishable']
+  end
+
+  def test_publish
+    stub_request(:post, "#{HOST}/api/v1/sequences/1/publish")
+      .to_return(status: 200, body: { sequence_id: 1, published: true }.to_json)
+
+    assert_equal true, @seq.publish(1)['published']
+    assert_requested(:post, "#{HOST}/api/v1/sequences/1/publish")
+  end
+
+  def test_publish_refused_raises_validation_error
+    stub_request(:post, "#{HOST}/api/v1/sequences/1/publish")
+      .to_return(status: 422, body: { error: 'This sequence has no draft.',
+                                      errors: [{ code: 'no_draft' }] }.to_json)
+
+    assert_raises(Broadcast::ValidationError) { @seq.publish(1) }
+  end
+
+  def test_discard_draft
+    stub_request(:delete, "#{HOST}/api/v1/sequences/1/draft")
+      .to_return(status: 200, body: { sequence_id: 1, has_draft: false }.to_json)
+
+    assert_equal false, @seq.discard_draft(1)['has_draft']
+    assert_requested(:delete, "#{HOST}/api/v1/sequences/1/draft")
+  end
+
   def test_list_subscribers
     stub_request(:get, "#{HOST}/api/v1/sequences/1/list_subscribers?page=1")
       .to_return(status: 200, body: { subscribers: [] }.to_json)
@@ -125,12 +167,26 @@ class TestSequences < Minitest::Test
     @seq.list_steps(1)
   end
 
+  def test_list_steps_of_a_version
+    stub_request(:get, "#{HOST}/api/v1/sequences/1/steps?version=draft")
+      .to_return(status: 200, body: { version: 'draft', data: [] }.to_json)
+
+    assert_equal 'draft', @seq.list_steps(1, version: 'draft')['version']
+  end
+
   def test_get_step
     stub_request(:get, "#{HOST}/api/v1/sequences/1/steps/10")
       .to_return(status: 200, body: { id: 10, action: 'send_email' }.to_json)
 
     result = @seq.get_step(1, 10)
     assert_equal 'send_email', result['action']
+  end
+
+  def test_get_step_of_a_version
+    stub_request(:get, "#{HOST}/api/v1/sequences/1/steps/10?version=live")
+      .to_return(status: 200, body: { id: 10, draft: false }.to_json)
+
+    assert_equal false, @seq.get_step(1, 10, version: 'live')['draft']
   end
 
   def test_create_email_step

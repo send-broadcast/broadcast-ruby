@@ -24,6 +24,14 @@ All notable changes to this project will be documented in this file.
 - `client.webhook_endpoints.retry_delivery(id, delivery_id)`: send a delivery's event again now, as a new
   delivery with the same event id, `POST /api/v1/webhook_endpoints/{id}/deliveries/{delivery_id}/retry`
   (Broadcast 3.14). Delivery items from `deliveries` now carry `webhook_event_id`.
+- Sequence drafts (Broadcast 3.14): while subscribers are on a sequence, step writes go to an unpublished draft
+  (warning `saved_to_draft`). `client.sequences.draft(id)` shows what publishing changes and who moves where,
+  `GET /api/v1/sequences/{id}/draft`; `client.sequences.publish(id)` makes the draft live,
+  `POST /api/v1/sequences/{id}/publish` (ValidationError with a code when it cannot); `client.sequences.discard_draft(id)`
+  drops it, `DELETE /api/v1/sequences/{id}/draft`.
+- `client.sequences.list_steps`, `get_step` and `get_sequence` (with `include_steps: true`) take an optional
+  `version:` (`'live'` or `'draft'`, Broadcast 3.14), sent only when given. Sequences now carry `live`,
+  `has_draft` and `published_at`; steps carry `draft`.
 
 ## [0.12.0] - 2026-11-11
 
