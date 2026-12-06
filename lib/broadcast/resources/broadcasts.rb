@@ -55,6 +55,16 @@ module Broadcast
       def diagnostics(id)
         get("/api/v1/broadcasts/#{id}/diagnostics")
       end
+
+      # The email as the send builds it: subject, preheader, html (the whole document, with the
+      # footer, open pixel and tracked links) and text. Pass subscriber_id: to run the merge tags
+      # for that subscriber (needs the subscribers read permission too); without it the merge
+      # tags get the preview's sample values. Read-only. Broadcast 3.14+.
+      def rendered(id, subscriber_id: nil)
+        params = {}
+        params[:subscriber_id] = subscriber_id unless subscriber_id.nil?
+        get("/api/v1/broadcasts/#{id}/rendered", params)
+      end
     end
   end
 end

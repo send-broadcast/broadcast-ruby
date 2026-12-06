@@ -107,4 +107,19 @@ class TestBroadcasts < Minitest::Test
 
     assert_equal({ 'findings' => [] }, @bcast.diagnostics(1))
   end
+
+  def test_rendered
+    stub_request(:get, "#{HOST}/api/v1/broadcasts/1/rendered")
+      .to_return(status: 200, body: { subject: 'Hi', subscriber_id: nil }.to_json)
+
+    assert_equal({ 'subject' => 'Hi', 'subscriber_id' => nil }, @bcast.rendered(1))
+  end
+
+  def test_rendered_for_a_subscriber
+    stub_request(:get, "#{HOST}/api/v1/broadcasts/1/rendered")
+      .with(query: { subscriber_id: '42' })
+      .to_return(status: 200, body: { subject: 'Hi Jane', subscriber_id: 42 }.to_json)
+
+    assert_equal 42, @bcast.rendered(1, subscriber_id: 42)['subscriber_id']
+  end
 end

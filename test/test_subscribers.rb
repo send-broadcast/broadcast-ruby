@@ -181,4 +181,24 @@ class TestSubscribers < Minitest::Test
       !payload.key?('double_opt_in') && !payload.key?('confirmation_template_id')
     end
   end
+
+  def test_engagement_by_email
+    stub_request(:get, "#{HOST}/api/v1/subscribers/engagement")
+      .with(query: { email: 'jane@example.com' })
+      .to_return(status: 200, body: { subscriber_id: 1, events: [] }.to_json)
+
+    assert_equal [], @subs.engagement(email: 'jane@example.com')['events']
+  end
+
+  def test_engagement_by_id_with_filters
+    stub_request(:get, "#{HOST}/api/v1/subscribers/engagement")
+      .with(query: { id: '7', type: 'clicked', page: '2' })
+      .to_return(status: 200, body: { subscriber_id: 7, events: [] }.to_json)
+
+    assert_equal 7, @subs.engagement(id: 7, type: 'clicked', page: 2)['subscriber_id']
+  end
+
+  def test_engagement_needs_email_or_id
+    assert_raises(ArgumentError) { @subs.engagement }
+  end
 end

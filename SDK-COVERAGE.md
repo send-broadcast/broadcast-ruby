@@ -80,6 +80,7 @@ point for agents and CLIs.
 |---|---|---|
 | GET | `/api/v1/subscribers` | `Subscribers#list` |
 | GET | `/api/v1/subscribers/find` | `Subscribers#find` |
+| GET | `/api/v1/subscribers/engagement` | `Subscribers#engagement` |
 | POST | `/api/v1/subscribers` | `Subscribers#create` |
 | PATCH | `/api/v1/subscribers` | `Subscribers#update` |
 | POST | `/api/v1/subscribers/add_tag` | `Subscribers#add_tags` |
@@ -114,6 +115,7 @@ preserves aggregate statistics.
 | GET | `/api/v1/broadcasts/{id}/statistics/timeline` | `Broadcasts#statistics_timeline` |
 | GET | `/api/v1/broadcasts/{id}/statistics/links` | `Broadcasts#statistics_links` |
 | GET | `/api/v1/broadcasts/{id}/diagnostics` | `Broadcasts#diagnostics` |
+| GET | `/api/v1/broadcasts/{id}/rendered` | `Broadcasts#rendered` |
 
 ### Sequences — 8/8, plus steps 6/6
 
@@ -216,6 +218,7 @@ protecting you from a data-loss bug.
 | DELETE | `/api/v1/webhook_endpoints/{id}` | `WebhookEndpoints#delete` |
 | POST | `/api/v1/webhook_endpoints/{id}/test` | `WebhookEndpoints#test` |
 | GET | `/api/v1/webhook_endpoints/{id}/deliveries` | `WebhookEndpoints#deliveries` |
+| POST | `/api/v1/webhook_endpoints/{id}/deliveries/{delivery_id}/retry` | `WebhookEndpoints#retry_delivery` |
 
 The `secret` is returned once, on create, and never again.
 

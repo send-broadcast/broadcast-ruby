@@ -62,4 +62,13 @@ class TestWebhookEndpoints < Minitest::Test
 
     @wh.deliveries(1, limit: 10)
   end
+
+  def test_retry_delivery
+    stub_request(:post, "#{HOST}/api/v1/webhook_endpoints/1/deliveries/55/retry")
+      .to_return(status: 202, body: { id: 56, retry_of_delivery_id: 55, status: 'queued' }.to_json)
+
+    result = @wh.retry_delivery(1, 55)
+    assert_equal 55, result['retry_of_delivery_id']
+    assert_equal 'queued', result['status']
+  end
 end

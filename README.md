@@ -437,6 +437,17 @@ subscriber['is_active']    # => true
 ```
 
 ```ruby
+# Engagement history (Broadcast 3.14+): sends, opens, clicks, bounces, complaints and
+# unsubscribes, newest first, 250 per page. Name the subscriber by email: or id:.
+history = client.subscribers.engagement(email: 'jane@example.com')
+history = client.subscribers.engagement(id: 42, type: 'clicked', page: 2)
+history['events']
+# => [{'type' => 'clicked', 'at' => '...', 'url' => 'https://...', 'source_type' => 'broadcast',
+#      'broadcast_id' => 7, 'label' => 'October news', ...}, ...]
+history['pagination']['total_pages']
+```
+
+```ruby
 # Create a subscriber
 # Returns the created subscriber as a Hash
 client.subscribers.create(
@@ -722,6 +733,12 @@ client.broadcasts.statistics_links(1, sort: 'clicks', order: 'desc')
 # One read: progress, pacing, errors, server room, an estimate and findings.
 report = client.broadcasts.diagnostics(1)
 report['findings']
+
+# The email as sent (Broadcast 3.14+): subject, preheader, html (the whole document,
+# with the footer and tracked links) and text. Read-only; sends nothing.
+email = client.broadcasts.rendered(1)                    # merge tags get sample values
+email = client.broadcasts.rendered(1, subscriber_id: 42) # merge tags for that subscriber
+email['html']
 ```
 
 **Broadcast statuses:** `draft`, `future_scheduled`, `scheduled`, `queueing`, `sending`, `sent`, `failed`, `partial_failure`, `aborted`, `paused`
@@ -1318,6 +1335,11 @@ client.webhook_endpoints.test(1, event_type: 'email.delivered')
 # View delivery history
 result = client.webhook_endpoints.deliveries(1, limit: 10)
 result['data']  # => [{'id' => 1, 'event_type' => 'email.sent', 'response_status' => 200, ...}, ...]
+
+# Send a delivery's event again now (Broadcast 3.14+). It is a new delivery with the same
+# event id (receivers should drop event ids they already handled) and a new signature.
+retried = client.webhook_endpoints.retry_delivery(1, 55)
+retried['status']  # => 'queued', or 'held' while the endpoint is delayed
 ```
 
 **Event types:**

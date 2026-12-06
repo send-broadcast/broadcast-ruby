@@ -27,6 +27,21 @@ module Broadcast
         get('/api/v1/subscribers/find.json', { email: email })
       end
 
+      # A subscriber's sends, opens, clicks, bounces, complaints and unsubscribes in this
+      # channel, newest first, 250 per page (with `pagination`). Name the subscriber by
+      # email: or id:. Optional type: (sent delivered opened machine_opened clicked
+      # bot_clicked bounced complained unsubscribed) and page:. Broadcast 3.14+.
+      def engagement(email: nil, id: nil, type: nil, page: nil)
+        raise ArgumentError, 'Pass email: or id:' if email.nil? && id.nil?
+
+        params = {}
+        params[:email] = email unless email.nil?
+        params[:id] = id unless id.nil?
+        params[:type] = type unless type.nil?
+        params[:page] = page unless page.nil?
+        get('/api/v1/subscribers/engagement', params)
+      end
+
       # Create or upsert a subscriber.
       #
       # Subscriber attributes (wrapped under `subscriber:` on the wire):
