@@ -8,6 +8,7 @@ module Broadcast
       # Filters, all optional and combinable:
       #   is_active:            true | false
       #   source:               exact match on the source string
+      #   signup_campaign:      exact match on the signup campaign (Broadcast 3.15+)
       #   created_after:        ISO-8601 timestamp
       #   created_before:       ISO-8601 timestamp
       #   tags:                 array — AND logic, subscriber must have all of them
@@ -46,6 +47,7 @@ module Broadcast
       #
       # Subscriber attributes (wrapped under `subscriber:` on the wire):
       #   email:, first_name:, last_name:, is_active:, source:,
+      #   signup_campaign: (the utm_campaign of the signup, max 100 characters; 3.15+),
       #   subscribed_at:, ip_address:, tags: [...], custom_data: {...}
       #
       # Top-level options (NOT wrapped under `subscriber:`):
